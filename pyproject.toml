@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bill-audit"
+version = "0.1.0"
+description = "财务单据智能风险审核系统"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "python-dotenv>=1.0",
+    "python-multipart>=0.0.20",
+    "httpx>=0.28",
+    "openai>=1.60",
+    "pytest>=8.3",
+]
+
+[project.optional-dependencies]
+docs = [
+    "pypdf>=5.4",
+    "pdfplumber>=0.11",
+    "pillow>=11.0",
+    "jinja2>=3.1",
+    "weasyprint>=65",
+    "openpyxl>=3.1",
+]
+dev = [
+    "ruff>=0.9",
+    "pytest-asyncio>=0.25",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]

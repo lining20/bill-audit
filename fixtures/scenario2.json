@@ -1,0 +1,110 @@
+{
+  "scenario": "销售跨区域长途出差费用报销审核",
+  "description": "销售人员提交跨城市差旅报销单 6800 元；酒店住宿费超二线城市标准 35%，且餐饮发票与上月其他员工报销的发票代码/号码完全重复。预期命中标准超额（中度）与重复发票（严重），退回补充材料并核减重复发票。",
+  "document": {
+    "doc_no": "BX-2026-0331",
+    "doc_type": "travel",
+    "applicant": "李四",
+    "department": "销售部",
+    "payee": "李四",
+    "amount": 6800.00,
+    "currency": "CNY",
+    "subject": "跨区域长途出差费用报销（北京—成都，3 天）",
+    "extra": {
+      "city_level": "二线城市",
+      "staff_level": "普通员工",
+      "trip_days": 3
+    }
+  },
+  "items": [
+    {"name": "高铁二等座", "spec": "北京—成都往返", "quantity": 1, "unit_price": 1200.00, "amount": 1200.00, "category": "交通费"},
+    {"name": "酒店住宿费", "spec": "3 晚", "quantity": 3, "unit_price": 1800.00, "amount": 5400.00, "category": "酒店住宿费"},
+    {"name": "餐饮费", "spec": "出差餐费", "quantity": 1, "unit_price": 200.00, "amount": 200.00, "category": "餐饮费"}
+  ],
+  "vouchers": [
+    {
+      "ref": "voucher-transport-001",
+      "file_name": "高铁票.png",
+      "file_type": "png",
+      "mime_type": "image/png",
+      "page_count": 1,
+      "image_size": [1200, 760],
+      "fields": [
+        {"field_name": "total_amount", "field_value": "1200.00", "confidence": 0.97, "page": 1, "bbox": [0.150, 0.550, 0.700, 0.600], "raw_text": "票价合计：¥1200.00"}
+      ]
+    },
+    {
+      "ref": "voucher-hotel-001",
+      "file_name": "酒店水单.png",
+      "file_type": "png",
+      "mime_type": "image/png",
+      "page_count": 1,
+      "image_size": [1200, 760],
+      "fields": [
+        {"field_name": "total_amount", "field_value": "5400.00", "confidence": 0.96, "page": 1, "bbox": [0.150, 0.600, 0.780, 0.650], "raw_text": "住宿费合计（3晚）：¥5400.00"}
+      ]
+    },
+    {
+      "ref": "voucher-meal-001",
+      "file_name": "餐饮发票.png",
+      "file_type": "png",
+      "mime_type": "image/png",
+      "page_count": 1,
+      "image_size": [1200, 760],
+      "fields": [
+        {"field_name": "invoice_code", "field_value": "011002300211", "confidence": 0.98, "page": 1, "bbox": [0.120, 0.220, 0.460, 0.265], "raw_text": "发票代码：011002300211"},
+        {"field_name": "invoice_no", "field_value": "00881234", "confidence": 0.98, "page": 1, "bbox": [0.500, 0.220, 0.820, 0.265], "raw_text": "发票号码：00881234"},
+        {"field_name": "invoice_date", "field_value": "2026-11-18", "confidence": 0.95, "page": 1, "bbox": [0.120, 0.330, 0.520, 0.375], "raw_text": "开票日期：2026年11月18日"},
+        {"field_name": "total_amount", "field_value": "200.00", "confidence": 0.97, "page": 1, "bbox": [0.550, 0.620, 0.880, 0.670], "raw_text": "价税合计：¥200.00"}
+      ]
+    }
+  ],
+  "prior_document": {
+    "doc_no": "BX-2026-0298",
+    "doc_type": "expense",
+    "applicant": "王五",
+    "department": "销售部",
+    "payee": "王五",
+    "amount": 200.00,
+    "currency": "CNY",
+    "subject": "上月客户拜访餐费报销（已归档）",
+    "extra": {"city_level": "二线城市", "staff_level": "普通员工"},
+    "status": "approved",
+    "items": [
+      {"name": "餐饮费", "spec": "客户拜访", "quantity": 1, "unit_price": 200.00, "amount": 200.00, "category": "餐饮费"}
+    ],
+    "vouchers": [
+      {
+        "ref": "voucher-meal-prior",
+        "file_name": "餐饮发票上月.png",
+        "file_type": "png",
+        "mime_type": "image/png",
+        "page_count": 1,
+        "image_size": [1200, 760],
+        "fields": [
+          {"field_name": "invoice_code", "field_value": "011002300211", "confidence": 0.98, "page": 1, "bbox": [0.120, 0.220, 0.460, 0.265], "raw_text": "发票代码：011002300211"},
+          {"field_name": "invoice_no", "field_value": "00881234", "confidence": 0.98, "page": 1, "bbox": [0.500, 0.220, 0.820, 0.265], "raw_text": "发票号码：00881234"},
+          {"field_name": "invoice_date", "field_value": "2026-11-18", "confidence": 0.95, "page": 1, "bbox": [0.120, 0.330, 0.520, 0.375], "raw_text": "开票日期：2026年11月18日"},
+          {"field_name": "total_amount", "field_value": "200.00", "confidence": 0.97, "page": 1, "bbox": [0.550, 0.620, 0.880, 0.670], "raw_text": "价税合计：¥200.00"}
+        ]
+      }
+    ]
+  },
+  "standard_limit": {
+    "department": "销售部",
+    "city_level": "二线城市",
+    "staff_level": "普通员工",
+    "category": "酒店住宿费",
+    "max_amount": 4000.00,
+    "note": "3 晚住宿合计限额；本单 5400 元，超出 35%"
+  },
+  "expected_rule_results": [
+    {"rule_id": "AMT_DOC_VS_INVOICE", "level": "info", "note": "三张凭证汇总 1200+5400+200 = 6800，与申报一致"},
+    {"rule_id": "AMT_ITEMS_VS_TOTAL", "level": "info", "note": "明细合计 6800 与总额一致"},
+    {"rule_id": "STD_TRAVEL_LIMIT", "level": "moderate", "note": "酒店住宿费 5400 > 限额 4000，超标 35%"},
+    {"rule_id": "DUP_INVOICE", "level": "severe", "note": "发票 011002300211 / 00881234 已在 BX-2026-0298 报销"}
+  ],
+  "expected_risk_level": "high",
+  "expected_decision": "return",
+  "review_comment": "酒店住宿费超标 35%，且餐饮发票与上月 BX-2026-0298 完全重复，请补充说明并核减重复发票 200 元。"
+}

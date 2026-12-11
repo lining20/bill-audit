@@ -1,0 +1,113 @@
+{
+  "scenario": "市场部大额技术服务费对公付款审核",
+  "description": "单据金额与发票一致，但合同约定该阶段仅需支付40%，且供应商命中经营异常与账号变更。预期高风险、驳回。",
+  "document": {
+    "doc_no": "BK-2026-0012",
+    "doc_type": "payment",
+    "applicant": "张三",
+    "department": "市场部",
+    "payee": "某科技有限公司",
+    "amount": 500000.00,
+    "currency": "CNY",
+    "subject": "市场技术服务费",
+    "extra": {
+      "contract_no": "HT-2026-0088",
+      "payment_stage": "合同签订后"
+    }
+  },
+  "items": [
+    {
+      "name": "技术服务费",
+      "spec": "年度市场技术服务",
+      "quantity": 1,
+      "unit_price": 500000.00,
+      "amount": 500000.00,
+      "category": "服务费"
+    }
+  ],
+  "vouchers": [
+    {
+      "ref": "voucher-invoice-001",
+      "file_name": "增值税专用发票.pdf",
+      "file_type": "pdf",
+      "mime_type": "application/pdf",
+      "page_count": 1,
+      "fields": [
+        {"field_name": "invoice_code", "field_value": "044002300111", "confidence": 0.98, "page": 1, "bbox": [0.120, 0.220, 0.430, 0.260], "raw_text": "发票代码：044002300111"},
+        {"field_name": "invoice_no", "field_value": "00987654", "confidence": 0.97, "page": 1, "bbox": [0.470, 0.220, 0.720, 0.260], "raw_text": "发票号码：00987654"},
+        {"field_name": "total_amount", "field_value": "500000.00", "confidence": 0.99, "page": 1, "bbox": [0.620, 0.610, 0.880, 0.660], "raw_text": "价税合计（大写）伍拾万元整 ¥500000.00"},
+        {"field_name": "tax_amount", "field_value": "28301.89", "confidence": 0.96, "page": 1, "bbox": [0.620, 0.560, 0.880, 0.605], "raw_text": "税额 ¥28301.89"},
+        {"field_name": "seller", "field_value": "某科技有限公司", "confidence": 0.95, "page": 1, "bbox": [0.120, 0.700, 0.480, 0.740], "raw_text": "销售方名称：某科技有限公司"}
+      ]
+    },
+    {
+      "ref": "voucher-contract-001",
+      "file_name": "技术服务合同.pdf",
+      "file_type": "pdf",
+      "mime_type": "application/pdf",
+      "page_count": 3,
+      "fields": [
+        {"field_name": "contract_amount", "field_value": "500000.00", "confidence": 0.97, "page": 1, "bbox": [0.200, 0.480, 0.620, 0.520], "raw_text": "合同总金额：人民币500000.00元"},
+        {"field_name": "payment_ratio", "field_value": "40%", "confidence": 0.96, "page": 2, "bbox": [0.150, 0.330, 0.830, 0.390], "raw_text": "付款方式：本合同签订后支付合同总金额的40%，验收合格后支付剩余60%"},
+        {"field_name": "payment_stage", "field_value": "合同签订后", "confidence": 0.94, "page": 2, "bbox": [0.150, 0.330, 0.420, 0.390], "raw_text": "本合同签订后"}
+      ]
+    },
+    {
+      "ref": "voucher-bank-001",
+      "file_name": "银行回单.png",
+      "file_type": "png",
+      "mime_type": "image/png",
+      "page_count": 1,
+      "fields": [
+        {"field_name": "payee_account", "field_value": "622202********3812", "confidence": 0.93, "page": 1, "bbox": [0.180, 0.420, 0.700, 0.470], "raw_text": "收款账号：622202********3812"}
+      ]
+    }
+  ],
+  "supplier_risk": {
+    "supplier_name": "某科技有限公司",
+    "operating_status": "abnormal",
+    "risk_tags": ["经营异常名录", "近期账号变更"],
+    "account_changed": true
+  },
+  "expected_rule_results": [
+    {
+      "rule_id": "AMT_DOC_VS_INVOICE",
+      "level": "info",
+      "message": "单据申报金额与发票价税合计一致",
+      "actual": "500000.00 vs 500000.00",
+      "threshold": "偏离比例 <= 1%",
+      "evidence_refs": ["voucher-invoice-001:total_amount"],
+      "suggestion": "无需处置"
+    },
+    {
+      "rule_id": "AMT_ITEMS_VS_TOTAL",
+      "level": "info",
+      "message": "明细合计与单据总额一致",
+      "actual": "500000.00 vs 500000.00",
+      "threshold": "差额 = 0",
+      "evidence_refs": [],
+      "suggestion": "无需处置"
+    },
+    {
+      "rule_id": "AMT_CONTRACT_PAYMENT",
+      "level": "severe",
+      "message": "超前超额付款：合同约定本阶段应付200000.00，实际申请500000.00，超额300000.00",
+      "actual": "500000.00 / 应付200000.00",
+      "threshold": "不得超过合同阶段应付金额",
+      "evidence_refs": ["voucher-contract-001:payment_ratio", "voucher-contract-001:contract_amount"],
+      "suggestion": "核减至200000.00或补充变更协议"
+    },
+    {
+      "rule_id": "SUPPLIER_RISK",
+      "level": "severe",
+      "message": "供应商命中经营异常名录，且近一个月出现收款账号变更",
+      "actual": "经营异常名录 / 账号变更",
+      "threshold": "命中任一严重失信标签即预警",
+      "evidence_refs": [],
+      "suggestion": "暂停付款并人工核实供应商资质"
+    }
+  ],
+  "expected_risk_level": "high",
+  "expected_decision": "reject",
+  "review_comment": "合同明确约定40%，需核减至20万；供应商状态异常，驳回补充材料。"
+}
